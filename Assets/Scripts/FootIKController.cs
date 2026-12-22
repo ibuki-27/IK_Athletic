@@ -11,6 +11,11 @@ public class FootIKController : MonoBehaviour
     [SerializeField] private Transform leftTarget;
     [SerializeField] private Transform rightTarget;
 
+    [Header("˜‚Ìİ’è")]
+    [SerializeField] private Transform hips;
+    [SerializeField] private Transform pelvisTarget;
+    [SerializeField] private float maxPelvisDrop = 0.3f;
+
     [Header("Rig")]
     [SerializeField] private Rig footRig;
 
@@ -24,6 +29,8 @@ public class FootIKController : MonoBehaviour
     [SerializeField] private float smoothSpeed = 10f;
 
     private CharacterController controller;
+    private Vector3 initialPelvisPosition;
+    private float pelvisOffset;
 
     private void Awake()
     {
@@ -40,6 +47,7 @@ public class FootIKController : MonoBehaviour
         if (velocity.magnitude > 0.1f || !controller.isGrounded)
         {
             footRig.weight = 0f;
+            pelvisOffset = 0f;
             return;
         }
 
@@ -48,15 +56,24 @@ public class FootIKController : MonoBehaviour
         {
             leftTarget.position = leftFoot.position;
             rightTarget.position = rightFoot.position;
+
+            initialPelvisPosition = transform.InverseTransformPoint(hips.position);
         }
 
-        UpdateFootIK(leftTarget);
-        UpdateFootIK(rightTarget);
+        // ¶‰E‚Ì‘«‚Ì‚‚³‚ğ•â³
+        bool leftHit = UpdateFootIK(leftTarget);
+        bool rightHit = UpdateFootIK(rightTarget);
+
+        // ˜‚Ì‚‚³‚ğ•â³
+        if (leftHit && rightHit)
+        {
+            UpdatePelvis();
+        }
 
         footRig.weight = Mathf.MoveTowards(footRig.weight, 1f, Time.deltaTime * smoothSpeed);
     }
 
-    private void UpdateFootIK(Transform target)
+    private bool UpdateFootIK(Transform target)
     {
         Vector3 origin = target.position + Vector3.up * rayHeight;
 
@@ -69,7 +86,28 @@ public class FootIKController : MonoBehaviour
             // Target‚ğŠŠ‚ç‚©‚ÉˆÚ“®‚·‚é
             target.position = Vector3.Lerp(target.position, targetPosition, Time.deltaTime * smoothSpeed);
 
-            Debug.DrawRay(origin, Vector3.down * rayDistance, Color.red);
+            Debug.DrawLine(origin, hit.point, Color.green);
+
+            return true;
         }
+
+        return false;
+    }
+
+    private void UpdatePelvis()
+    {
+        // ¶‰E‚Ì‘«‚Ì‚‚³‚Ì·‚ğæ“¾
+        float heightDifference = Mathf.Abs(leftTarget.position.y - rightTarget.position.y);
+
+        // ˜‚ğ‰º‚°‚é—Ê‚ğ§ŒÀ‚·‚é
+        float targetOffset = Mathf.Min(heightDifference, maxPelvisDrop);
+
+        pelvisOffset = Mathf.Lerp(pelvisOffset, targetOffset, Time.deltaTime * smoothSpeed);
+
+        Vector3 pelvisPosition = transform.TransformPoint(initialPelvisPosition);
+
+        pelvisPosition.y -= pelvisOffset;
+
+        pelvisTarget.position = pelvisPosition;
     }
 }
