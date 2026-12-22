@@ -32,6 +32,9 @@ public class FootIKController : MonoBehaviour
     private Vector3 initialPelvisPosition;
     private float pelvisOffset;
 
+    private Quaternion leftBaseRotation;
+    private Quaternion rightBaseRotation;
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -57,12 +60,18 @@ public class FootIKController : MonoBehaviour
             leftTarget.position = leftFoot.position;
             rightTarget.position = rightFoot.position;
 
+            leftTarget.rotation = leftFoot.rotation;
+            rightTarget.rotation = rightFoot.rotation;
+
+            leftBaseRotation = leftFoot.rotation;
+            rightBaseRotation = rightFoot.rotation;
+
             initialPelvisPosition = transform.InverseTransformPoint(hips.position);
         }
 
         // ç∂âEÇÃë´ÇÃçÇÇ≥Çï‚ê≥
-        bool leftHit = UpdateFootIK(leftTarget);
-        bool rightHit = UpdateFootIK(rightTarget);
+        bool leftHit = UpdateFootIK(leftTarget, leftBaseRotation);
+        bool rightHit = UpdateFootIK(rightTarget, rightBaseRotation);
 
         // çòÇÃçÇÇ≥Çï‚ê≥
         if (leftHit && rightHit)
@@ -73,7 +82,7 @@ public class FootIKController : MonoBehaviour
         footRig.weight = Mathf.MoveTowards(footRig.weight, 1f, Time.deltaTime * smoothSpeed);
     }
 
-    private bool UpdateFootIK(Transform target)
+    private bool UpdateFootIK(Transform target, Quaternion baseRotation)
     {
         Vector3 origin = target.position + Vector3.up * rayHeight;
 
@@ -86,10 +95,19 @@ public class FootIKController : MonoBehaviour
             // TargetÇääÇÁÇ©Ç…à⁄ìÆÇ∑ÇÈ
             target.position = Vector3.Lerp(target.position, targetPosition, Time.deltaTime * smoothSpeed);
 
+            // ínñ ÇÃåXéŒÇ…çáÇÌÇπÇΩâÒì]
+            Quaternion slopeRotation = Quaternion.FromToRotation(Vector3.up, hit.normal);
+
+            Quaternion targetRotation = slopeRotation * baseRotation;
+
+            // ë´ÇÃäpìxÇääÇÁÇ©Ç…ïœçX
+            target.rotation = Quaternion.Slerp(target.rotation, targetRotation, Time.deltaTime * smoothSpeed);
+
             Debug.DrawLine(origin, hit.point, Color.green);
 
             return true;
         }
+        Debug.DrawRay(origin, Vector3.down * rayDistance, Color.red);
 
         return false;
     }

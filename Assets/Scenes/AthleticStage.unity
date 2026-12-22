@@ -209,7 +209,7 @@ MonoBehaviour:
     m_Target: {fileID: 265104511}
     m_Hint: {fileID: 757125584}
     m_TargetPositionWeight: 1
-    m_TargetRotationWeight: 0
+    m_TargetRotationWeight: 1
     m_HintWeight: 1
     m_MaintainTargetPositionOffset: 0
     m_MaintainTargetRotationOffset: 0
@@ -1921,7 +1921,7 @@ MonoBehaviour:
     m_Target: {fileID: 1539174887}
     m_Hint: {fileID: 1092737838}
     m_TargetPositionWeight: 1
-    m_TargetRotationWeight: 0
+    m_TargetRotationWeight: 1
     m_HintWeight: 1
     m_MaintainTargetPositionOffset: 0
     m_MaintainTargetRotationOffset: 0
